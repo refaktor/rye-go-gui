@@ -1,0 +1,26 @@
+; Minimal go-gui + Rye example.
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+main-view: fn { w } {
+    title: gogui/label "Hello go-gui world!" context { }
+    button: gogui/text-button "Say hello" fn { ctx } {
+        print "Hello from Rye + go-gui!"
+        ctx .consume
+    }
+
+    gogui/column context {
+        Sizing: gogui/fill-fill?
+        HAlign: gogui/h-align-center?
+        VAlign: gogui/v-align-middle?
+        Padding: gogui/pad-all 24.0
+        Spacing: gogui/spacing-px 12.0
+        Content: [ title button ]
+    }
+}
+
+w: gogui/simple-window "Hello go-gui" 480 240 nil fn { w } {
+    w .set-view ?main-view
+}
+backend/run w

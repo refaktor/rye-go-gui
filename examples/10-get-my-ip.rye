@@ -1,0 +1,63 @@
+; Get my IP, adapted from rye-goui/examples/15-get-my-ip.rye.
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+url: https://ifconfig.me/ip
+
+var 'fetching false
+var 'ip-text "retrieving ..."
+var 'status-text ""
+var 'win-ref nil
+
+fetch-ip: fn { } {
+    either fetching { } {
+        change! true 'fetching
+        change! "retrieving ..." 'status-text
+        win-ref .invalidate-layout
+        go does {
+            result: try { Get url |trim }
+            change! false 'fetching
+            either is-error result {
+                change! ( "couldn't load " ++ ( url .to-string ) ) 'ip-text
+                change! ( result .message? ) 'status-text
+            } {
+                change! result 'ip-text
+                change! "Fetched." 'status-text
+            }
+            win-ref .invalidate-layout
+        }
+    }
+}
+
+main-view: fn { w } {
+    refresh: gogui/text-button "Refresh" fn { ctx } {
+        fetch-ip
+        ctx .consume
+    }
+
+    gogui/column context {
+        Sizing: gogui/fill-fill?
+        Padding: gogui/pad-all 20.0
+        Spacing: gogui/spacing-px 10.0
+        Content: [
+            gogui/label "Your public IP address:" context { }
+            gogui/row context {
+                Spacing: gogui/spacing-px 8.0
+                VAlign: gogui/v-align-middle?
+                Content: [
+                    gogui/label ip-text context { }
+                    refresh
+                ]
+            }
+            gogui/label status-text context { }
+        ]
+    }
+}
+
+w: gogui/simple-window "go-gui Get My IP" 520 240 nil fn { w } {
+    change! w 'win-ref
+    w .set-view ?main-view
+    fetch-ip
+}
+backend/run w

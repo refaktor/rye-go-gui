@@ -1,0 +1,21 @@
+[[target]]
+cgo-enabled = false
+
+[[source]]
+packages = [
+    'github.com/go-gui-org/go-gui/gui',
+    'github.com/go-gui-org/go-gui/gui/backend',
+]
+
+[[rule]]
+select = { package = 'github\.com/go-gui-org/go-gui(/gui)?(/.*|)' }
+action.set-package = 'gogui\2'
+
+[[rule]]
+action.to-casing = 'kebab'
+
+# NativePlatform embeds unexported interfaces; its underlying-interface
+# binding cannot be expressed from package main.
+[[rule]]
+select = { package = 'gogui(/.*|)', recv = 'github\.com/go-gui-org/go-gui/gui\.NativePlatform', type = 'constructor', name = '\(\?\)' }
+action.include = false

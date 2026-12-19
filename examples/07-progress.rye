@@ -1,0 +1,55 @@
+; Progress bar driven by Rye state.
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+var 'progress 0.25
+var 'win-ref nil
+
+main-view: fn { w } {
+    more: gogui/text-button "+10%" fn { ctx } {
+        either progress < 0.9 { change! progress + 0.1 'progress } { change! 1.0 'progress }
+        win-ref .invalidate-layout
+        ctx .consume
+    }
+    less: gogui/text-button "-10%" fn { ctx } {
+        either progress > 0.1 { change! progress - 0.1 'progress } { change! 0.0 'progress }
+        win-ref .invalidate-layout
+        ctx .consume
+    }
+    reset: gogui/text-button "Reset" fn { ctx } {
+        change! 0.0 'progress
+        win-ref .invalidate-layout
+        ctx .consume
+    }
+
+    bar: gogui/progress-bar context {
+        Percent: progress
+        Sizing: gogui/fill-fit?
+        Width: 360.0
+        Height: 18.0
+        TextShow: true
+    }
+    percent: ( progress * 100.0 ) .to-string ++ "%"
+
+    gogui/column context {
+        Sizing: gogui/fill-fill?
+        Padding: gogui/pad-all 24.0
+        Spacing: gogui/spacing-px 12.0
+        Content: [
+            gogui/label "Progress" context { }
+            bar
+            gogui/label percent context { }
+            gogui/row context {
+                Spacing: gogui/spacing-px 8.0
+                Content: [ less more reset ]
+            }
+        ]
+    }
+}
+
+w: gogui/simple-window "go-gui Progress" 500 300 nil fn { w } {
+    change! w 'win-ref
+    w .set-view ?main-view
+}
+backend/run w

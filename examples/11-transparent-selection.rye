@@ -1,0 +1,150 @@
+; Transparent fullscreen rectangle selection overlay.
+;
+; Run with:
+;   ./rye-go-gui examples/11-transparent-selection.rye
+;
+; Drag anywhere to draw a selection rectangle. The area outside the rectangle
+; is dimmed; the selected area stays fully transparent, so whatever is behind
+; the window shows through. Press the selection again to start a new one.
+;
+; On Linux/X11 a compositing manager is required for the transparent window.
+; On Windows with the CPU renderer, only a frameless transparent window
+; (DecorationNone) is see-through.
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+var 'win-ref nil
+var 'dragging false
+var 'start-x 0.0
+var 'start-y 0.0
+var 'sel-x 0.0
+var 'sel-y 0.0
+var 'sel-w 0.0
+var 'sel-h 0.0
+
+dim: fn { x y w h } {
+    gogui/column context {
+        Sizing: gogui/fixed-fixed?
+        X: x
+        Y: y
+        Width: w
+        Height: h
+        Color: gogui/color-from-string "#000000a0"
+        Content: [ ]
+    }
+}
+
+main-view: fn { w } {
+    size: w .window-size
+    ww: ( size -> 0 ) + 0.0
+    wh: ( size -> 1 ) + 0.0
+
+    sx: sel-x
+    sy: sel-y
+    sw: sel-w
+    sh: sel-h
+    rx: sx + sw
+    by: sy + sh
+
+    status: "x " ++ ( sx .to-string ) ++ "  y " ++ ( sy .to-string ) ++ "  w " ++ ( sw .to-string ) ++ "  h " ++ ( sh .to-string )
+
+    gogui/canvas context {
+        Sizing: gogui/fill-fill?
+        OnMouseDown: fn { ctx } {
+            e: ctx .event?
+            change! true 'dragging
+            change! ( e .mouse-x? ) 'start-x
+            change! ( e .mouse-y? ) 'start-y
+            change! ( e .mouse-x? ) 'sel-x
+            change! ( e .mouse-y? ) 'sel-y
+            change! 0.0 'sel-w
+            change! 0.0 'sel-h
+            win-ref .invalidate-layout
+            ctx .consume
+        }
+        OnMouseMove: fn { ctx } {
+            either dragging {
+                e: ctx .event?
+                mx: e .mouse-x?
+                my: e .mouse-y?
+                x1: either mx < start-x { mx } { start-x }
+                y1: either my < start-y { my } { start-y }
+                x2: either mx > start-x { mx } { start-x }
+                y2: either my > start-y { my } { start-y }
+                change! x1 'sel-x
+                change! y1 'sel-y
+                change! ( x2 - x1 ) 'sel-w
+                change! ( y2 - y1 ) 'sel-h
+                win-ref .invalidate-layout
+            } { }
+            ctx .consume
+        }
+        OnMouseUp: fn { ctx } {
+            either dragging {
+                change! false 'dragging
+                print join {
+                    "selection: x " ( sel-x .to-string )
+                    " y " ( sel-y .to-string )
+                    " w " ( sel-w .to-string )
+                    " h " ( sel-h .to-string )
+                }
+                win-ref .invalidate-layout
+            } { }
+            ctx .consume
+        }
+        Content: [
+            ; Four dim rectangles leave the selection area untouched, so the
+            ; transparent window shows the desktop through the hole.
+            dim 0.0 0.0 ww sy
+            dim 0.0 by ww ( wh - by )
+            dim 0.0 sy sx sh
+            dim rx sy ( ww - rx ) sh
+
+            ; Selection outline.
+            gogui/column context {
+                Sizing: gogui/fixed-fixed?
+                X: sx
+                Y: sy
+                Width: sw
+                Height: sh
+                Color: gogui/color-from-string "#00000000"
+                ColorBorder: gogui/color-from-string "#4da3ff"
+                SizeBorder: gogui/border-px 2.0
+                Content: [ ]
+            }
+
+            ; Small instruction card.
+            gogui/column context {
+                Sizing: gogui/fit-fit?
+                X: 20.0
+                Y: 20.0
+                Padding: gogui/pad-all 12.0
+                Spacing: gogui/spacing-px 4.0
+                Color: gogui/color-from-string "#161b22e6"
+                Radius: gogui/radius-px 8.0
+                Content: [
+                    gogui/label "Transparent rectangle selection" context { }
+                    gogui/label "Drag to select. Release to finish." context { }
+                    gogui/label status context { }
+                ]
+            }
+        ]
+    }
+}
+
+w: gogui/new-window context {
+    Title: "go-gui Transparent Rectangle Selection"
+    Width: 960
+    Height: 640
+    Transparent: true
+    Decorations: gogui/decoration-none?
+    OnInit: fn { w } {
+        change! w 'win-ref
+        w .set-view ?main-view
+        w .set-mouse-cursor-crosshair
+        w .set-fullscreen true
+    }
+}
+
+backend/run w

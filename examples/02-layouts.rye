@@ -1,0 +1,49 @@
+; Nested go-gui columns and rows with padding, spacing, and colors.
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+card: fn { title body } {
+    gogui/column context {
+        Sizing: gogui/fill-fit?
+        Padding: gogui/pad-all 12.0
+        Spacing: gogui/spacing-px 4.0
+        Color: gogui/color-from-string "#24283b"
+        Radius: gogui/radius-px 8.0
+        Content: [
+            gogui/label title context { }
+            gogui/label body context { }
+        ]
+    }
+}
+
+main-view: fn { w } {
+    heading: gogui/label "Layouts with column and row" context { }
+
+    row: gogui/row context {
+        Sizing: gogui/fill-fit?
+        Spacing: gogui/spacing-px 12.0
+        Content: [
+            card "Left card" "column stacks content vertically."
+            card "Middle card" "row places cards side by side."
+            card "Right card" "Padding and spacing control gaps."
+        ]
+    }
+
+    gogui/column context {
+        Sizing: gogui/fill-fill?
+        Padding: gogui/pad-all 16.0
+        Spacing: gogui/spacing-px 12.0
+        Content: [
+            heading
+            row
+            gogui/separator context { }
+            gogui/label "Each card is a go-gui column with a rounded background." context { }
+        ]
+    }
+}
+
+w: gogui/simple-window "go-gui Layouts" 760 420 nil fn { w } {
+    w .set-view ?main-view
+}
+backend/run w

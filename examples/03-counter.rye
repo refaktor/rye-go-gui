@@ -1,0 +1,48 @@
+; State and event handlers in go-gui using Rye variables.
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+var 'count 0
+var 'win-ref nil
+
+main-view: fn { w } {
+    count-text: "Count: " ++ ( count .to-string )
+
+    inc: gogui/text-button "+1" fn { ctx } {
+        change! count + 1 'count
+        win-ref .invalidate-layout
+        ctx .consume
+    }
+    dec: gogui/text-button "-1" fn { ctx } {
+        change! count - 1 'count
+        win-ref .invalidate-layout
+        ctx .consume
+    }
+    reset: gogui/text-button "Reset" fn { ctx } {
+        change! 0 'count
+        win-ref .invalidate-layout
+        ctx .consume
+    }
+
+    gogui/column context {
+        Sizing: gogui/fill-fill?
+        HAlign: gogui/h-align-center?
+        VAlign: gogui/v-align-middle?
+        Padding: gogui/pad-all 24.0
+        Spacing: gogui/spacing-px 12.0
+        Content: [
+            gogui/label count-text context { }
+            gogui/row context {
+                Spacing: gogui/spacing-px 8.0
+                Content: [ dec inc reset ]
+            }
+        ]
+    }
+}
+
+w: gogui/simple-window "go-gui Counter" 420 240 nil fn { w } {
+    change! w 'win-ref
+    w .set-view ?main-view
+}
+backend/run w

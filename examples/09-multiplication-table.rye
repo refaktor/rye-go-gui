@@ -1,0 +1,36 @@
+; Multiplication table rendered in a scrollable go-gui column.
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+main-view: fn { w } {
+    var 'rows [ ]
+    var 'line ""
+    for range 1 12 { ::n
+        change! "" 'line
+        for range 1 12 { ::m
+            change! ( line ++ ( ( n * m ) .to-string ) ++ "   " ) 'line
+        }
+        change! ( rows .concat [ gogui/label line context { } ] ) 'rows
+    }
+
+    gogui/column context {
+        Sizing: gogui/fill-fill?
+        Padding: gogui/pad-all 16.0
+        Spacing: gogui/spacing-px 12.0
+        Content: [
+            gogui/label "Multiplication table" context { }
+            gogui/column context {
+                Sizing: gogui/fill-fill?
+                Scrollable: true
+                Spacing: gogui/spacing-px 2.0
+                Content: rows
+            }
+        ]
+    }
+}
+
+w: gogui/simple-window "go-gui Multiplication Table" 620 480 nil fn { w } {
+    w .set-view ?main-view
+}
+backend/run w

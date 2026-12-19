@@ -1,0 +1,69 @@
+; Simple form with text inputs, a checkbox, and a submit message.
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+var 'name ""
+var 'email ""
+var 'agreed false
+var 'message "Fill in the form and agree to the terms."
+var 'win-ref nil
+
+main-view: fn { w } {
+    name-input: gogui/input context {
+        Placeholder: "Your name"
+        Text: name
+        OnTextChanged: fn { text ctx } {
+            change! text 'name
+        }
+    }
+    email-input: gogui/input context {
+        Placeholder: "Email address"
+        Text: email
+        OnTextChanged: fn { text ctx } {
+            change! text 'email
+        }
+    }
+
+    agree: gogui/labeled-toggle "agree" "I agree to the terms" agreed fn { ctx } {
+        either agreed { change! false 'agreed } { change! true 'agreed }
+        win-ref .invalidate-layout
+        ctx .consume
+    }
+
+    submit: gogui/text-button "Submit" fn { ctx } {
+        either agreed {
+            either name = "" { change! "Please enter your name." 'message } {
+                either email = "" { change! "Please enter your email." 'message } {
+                    change! ( "Thanks, " ++ name ++ "! We will contact you at " ++ email ++ "." ) 'message
+                }
+            }
+        } {
+            change! "Please agree to the terms first." 'message
+        }
+        win-ref .invalidate-layout
+        ctx .consume
+    }
+
+    gogui/column context {
+        Sizing: gogui/fill-fill?
+        Padding: gogui/pad-all 20.0
+        Spacing: gogui/spacing-px 8.0
+        Content: [
+            gogui/label "Sign-up form" context { }
+            gogui/label "Name" context { }
+            name-input
+            gogui/label "Email" context { }
+            email-input
+            agree
+            submit
+            gogui/label message context { }
+        ]
+    }
+}
+
+w: gogui/simple-window "go-gui Form" 520 460 nil fn { w } {
+    change! w 'win-ref
+    w .set-view ?main-view
+}
+backend/run w

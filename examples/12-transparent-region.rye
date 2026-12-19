@@ -1,0 +1,62 @@
+; Transparent resizable window that reports its screen position and client size.
+;
+; Run with:
+;   ./rye-go-gui examples/12-transparent-region.rye
+;
+; Move or resize the window with the normal window-manager frame. The title
+; bar and terminal update with the window's screen coordinates and size.
+; The client area is fully transparent, so a screenshot of that region can be
+; taken later without the window covering it.
+;
+; On Linux/X11 a compositing manager is required for transparency. On Windows
+; with the CPU renderer, only a frameless transparent window is see-through.
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+var 'win-ref nil
+var 'last-region ""
+
+main-view: fn { w } {
+    ; Nothing is drawn in the client area: it stays fully transparent.
+    gogui/column context {
+        Sizing: gogui/fill-fill?
+        Content: [ ]
+    }
+}
+
+report-region: fn { } {
+    if not is-nil win-ref {
+        pos: win-ref .position
+        size: win-ref .window-size
+        region: join {
+            "x " ( pos -> 0 ) " y " ( pos -> 1 )
+            "  w " ( size -> 0 ) " h " ( size -> 1 )
+        }
+        if not region = last-region {
+            change! region 'last-region
+            print region
+            win-ref .set-title ( "Transparent region  -  " ++ region )
+        }
+    }
+}
+
+w: gogui/new-window context {
+    Title: "go-gui Transparent Region"
+    Width: 640
+    Height: 400
+    Transparent: true
+    OnInit: fn { w } {
+        change! w 'win-ref
+        w .set-view ?main-view
+        report-region
+        go does {
+            forever {
+                sleep 100
+                report-region
+            }
+        }
+    }
+}
+
+backend/run w
