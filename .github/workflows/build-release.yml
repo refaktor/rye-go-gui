@@ -31,7 +31,7 @@ jobs:
 
       - run: go mod tidy
       - run: go tool ryegen
-      - run: go build -trimpath -ldflags="-s -w" -o rye-go-gui.exe .
+      - run: go build -tags "b_contrib,b_screenshot" -trimpath -ldflags="-s -w" -o rye-go-gui.exe .
 
       - uses: actions/upload-artifact@v4
         with:
@@ -65,7 +65,7 @@ jobs:
 
       - run: go mod tidy
       - run: go tool ryegen
-      - run: go build -trimpath -ldflags="-s -w" -o rye-go-gui .
+      - run: go build -tags "b_contrib,b_screenshot" -trimpath -ldflags="-s -w" -o rye-go-gui .
       - run: strip --strip-unneeded ./rye-go-gui
       - run: tar czf rye-go-gui-linux-amd64.tar.gz rye-go-gui
 
