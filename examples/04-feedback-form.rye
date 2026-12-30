@@ -1,0 +1,56 @@
+; Feedback form with multiline input and a select, ported from
+; rye-fyne/examples/04-feedback-form.rye.
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+var 'feedback ""
+var 'feeling "Normal"
+var 'win-ref nil
+
+main-view: fn { w } {
+    entry: gogui/input context {
+        Text: feedback
+        Placeholder: "Tell us what you think ..."
+        Mode: gogui/input-multiline?
+        Height: 120.0
+        Sizing: gogui/fill-fit?
+        OnTextChanged: fn { text ctx } { change! text 'feedback }
+    }
+
+    mood: gogui/select context {
+        Items: [ "Happy" "Normal" "Confused" ]
+        Selected: [ feeling ]
+        Placeholder: "How do you feel ..."
+        OnSelect: fn { values ctx } {
+            if ( values .length? ) > 0 { change! ( values -> 0 ) 'feeling }
+        }
+    }
+
+    send: gogui/text-button "Send" fn { ctx } {
+        win-ref .dialog context {
+            DialogType: gogui/dialog-message?
+            Title: "Sending"
+            Body: "Sending: " ++ feedback ++ "\n\nFeeling: " ++ feeling
+        }
+        ctx .consume
+    }
+
+    gogui/column context {
+        Sizing: gogui/fill-fill?
+        Padding: gogui/pad-all 16.0
+        Spacing: gogui/spacing-px 8.0
+        Content: [
+            gogui/label "Send us feedback:" context { }
+            entry
+            mood
+            send
+        ]
+    }
+}
+
+w: gogui/simple-window "go-gui Feedback" 520 360 nil fn { w } {
+    change! w 'win-ref
+    w .set-view ?main-view
+}
+backend/run w

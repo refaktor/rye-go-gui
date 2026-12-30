@@ -1,0 +1,38 @@
+; Button and flexible spacer demo, ported from rye-fyne/examples/03-button-spacer.rye.
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+var 'message "I'm Waiting ..."
+var 'win-ref nil
+
+main-view: fn { w } {
+    label: gogui/label message context { }
+
+    button: gogui/text-button "Click here" fn { ctx } {
+        change! "Finally ..." 'message
+        win-ref .invalidate-layout
+        ctx .consume
+    }
+
+    spacer: gogui/column context {
+        Sizing: gogui/fill-fill?
+        Content: [ ]
+    }
+
+    gogui/column context {
+        Sizing: gogui/fill-fill?
+        Padding: gogui/pad-all 20.0
+        Content: [
+            label
+            spacer
+            button
+        ]
+    }
+}
+
+w: gogui/simple-window "go-gui Button + spacer" 260 160 nil fn { w } {
+    change! w 'win-ref
+    w .set-view ?main-view
+}
+backend/run w

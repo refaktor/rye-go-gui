@@ -1,0 +1,95 @@
+name: build-release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GOWORK: 'off'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # go.mod replaces ryegen with ../ryegen; provide the sibling checkout.
+      - name: Clone ryegen
+        run: git clone --depth 1 https://github.com/refaktor/ryegen.git ../ryegen
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - run: go mod tidy
+      - run: go tool ryegen
+      - run: go build -trimpath -ldflags="-s -w" -o rye-go-gui.exe .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rye-go-gui-windows
+          path: rye-go-gui.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # go.mod replaces ryegen with ../ryegen; provide the sibling checkout.
+      - name: Clone ryegen
+        run: git clone --depth 1 https://github.com/refaktor/ryegen.git ../ryegen
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - run: go mod tidy
+      - run: go tool ryegen
+      - run: go build -trimpath -ldflags="-s -w" -o rye-go-gui .
+      - run: strip --strip-unneeded ./rye-go-gui
+      - run: tar czf rye-go-gui-linux-amd64.tar.gz rye-go-gui
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rye-go-gui-linux
+          path: rye-go-gui-linux-amd64.tar.gz
+
+  release:
+    needs: [build-linux, build-windows]
+    runs-on: ubuntu-latest
+    # Only run the release job when we actually have a tag OR when manually triggered
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Flatten artifacts for release
+        run: |
+          mv artifacts/rye-go-gui-linux/* .
+          mv artifacts/rye-go-gui-windows/* .
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            rye-go-gui-linux-amd64.tar.gz
+            rye-go-gui.exe
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('nightly-{0}', github.run_id) }}
+          name: ${{ github.ref_type == 'tag' && github.ref_name || format('Nightly Build {0}', github.run_id) }}
+          draft: false
+          prerelease: ${{ github.ref_type != 'tag' }}
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

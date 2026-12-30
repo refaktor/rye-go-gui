@@ -1,26 +1,24 @@
-; Scrollable list built with nested rows and a for range loop.
+; Scrollable list built with the virtualized ListBox widget.
 
 gogui: import\go "gogui"
 backend: import\go "gogui/backend"
 
-main-view: fn { w } {
-    var 'rows [ ]
-    for range 1 40 { ::n
-        text:: "Scrollable row " ++ ( n .to-string )
-        change! ( rows .concat [ gogui/label text context { } ] ) 'rows
-    }
+var 'items [ ]
+for range 1 100 { ::n
+    change! ( items .concat [ "Scrollable row " ++ ( n .to-string ) ] ) 'items
+}
 
+main-view: fn { w } {
     gogui/column context {
         Sizing: gogui/fill-fill?
         Padding: gogui/pad-all 16.0
         Spacing: gogui/spacing-px 12.0
         Content: [
-            gogui/label "Scrollable list" context { }
-            gogui/column context {
+            gogui/label "Scrollable list (ListBox)" context { }
+            gogui/list-box context {
+                ID: "scroll-list"
+                Items: items
                 Sizing: gogui/fill-fill?
-                Scrollable: true
-                Spacing: gogui/spacing-px 4.0
-                Content: rows
             }
         ]
     }

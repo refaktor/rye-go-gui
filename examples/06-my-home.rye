@@ -1,0 +1,54 @@
+; Home sensor dashboard, ported from rye-fyne/examples/06-my-home.rye.
+
+cc os
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+Sensors: context {
+    get-temperature: does { sleep 300 , 20 + random\integer 12 }
+}
+
+var 'temp-text "Reading ..."
+var 'win-ref nil
+
+home-image: fn { } {
+    root: join-path [ cwd? "examples" "home.png" ]
+    local: join-path [ cwd? "home.png" ]
+    either does-exist root { string root } {
+        either does-exist local { string local } { "home.png" }
+    }
+}
+
+main-view: fn { w } {
+    gogui/column context {
+        Sizing: gogui/fill-fill?
+        Padding: gogui/pad-all 16.0
+        Spacing: gogui/spacing-px 10.0
+        HAlign: gogui/h-align-center?
+        Content: [
+            gogui/label "My Home" context { }
+            gogui/image context {
+                Src: home-image
+                Width: 320.0
+                Height: 220.0
+            }
+            gogui/label temp-text context { }
+        ]
+    }
+}
+
+w: gogui/simple-window "go-gui My Home" 520 420 nil fn { w } {
+    change! w 'win-ref
+    w .set-view ?main-view
+    go does {
+        sleep 3000
+        forever {
+            temp-val: ( Sensors/get-temperature .to-string ) ++ " °C"
+            change! ( "Outside temp: " ++ temp-val ) 'temp-text
+            win-ref .invalidate-layout
+            sleep 1000
+        }
+    }
+}
+backend/run w

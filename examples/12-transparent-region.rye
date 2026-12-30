@@ -47,9 +47,9 @@ w: gogui/new-window context {
     Height: 400
     Transparent: true
     OnInit: fn { w } {
-        change! w 'win-ref
+        ; change! w 'win-ref
         w .set-view ?main-view
-        report-region
+        ; report-region
         go does {
             forever {
                 sleep 100

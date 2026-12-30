@@ -1,0 +1,38 @@
+; Virtualized one-million-item list, ported from
+; rye-fyne/examples/08-million-item-list.rye.
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+main-view: fn { w } {
+    row-view: fn { i width } {
+        gogui/row context {
+            Sizing: gogui/fill-fit?
+            Padding: gogui/pad-all 4.0
+            Content: [
+                gogui/label ( ( i + 1 ) .to-string ) context { }
+            ]
+        }
+    }
+
+    gogui/column context {
+        Sizing: gogui/fill-fill?
+        Padding: gogui/pad-all 12.0
+        Spacing: gogui/spacing-px 8.0
+        Content: [
+            gogui/label "1 million item virtualized list" context { }
+            gogui/virtual-list context {
+                ID: "million-list"
+                ItemCount: 1000000
+                ItemHeight: fn { i width } { 26.0 }
+                ItemView: ?row-view
+                Sizing: gogui/fill-fill?
+            }
+        ]
+    }
+}
+
+w: gogui/simple-window "go-gui 1 million list" 320 420 nil fn { w } {
+    w .set-view ?main-view
+}
+backend/run w

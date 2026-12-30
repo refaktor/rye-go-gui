@@ -1,9 +1,10 @@
-; Shopping list with add and remove buttons.
+; Shopping list with a ListBox, add/remove-selected actions.
 
 gogui: import\go "gogui"
 backend: import\go "gogui/backend"
 
 var 'tasks [ "Goat cheese" "Eggs" "Oats" "Anchovies" "Bread" ]
+var 'selected [ ]
 var 'new-task ""
 var 'win-ref nil
 
@@ -16,29 +17,26 @@ add-task: fn { ctx } {
     ctx .consume
 }
 
-remove-task: fn { task ctx } {
-    change! ( tasks .filter fn { item } { not item = task } ) 'tasks
-    win-ref .invalidate-layout
+remove-selected: fn { ctx } {
+    if ( selected .length? ) > 0 {
+        change! ( tasks .filter fn { item } { not ( selected .contains item ) } ) 'tasks
+        change! [ ] 'selected
+        win-ref .invalidate-layout
+    }
     ctx .consume
 }
 
-task-row: fn { task } {
-    remove-btn: gogui/text-button "Remove" fn { ctx } { remove-task task ctx }
-    gogui/row context {
-        Sizing: gogui/fill-fit?
-        Spacing: gogui/spacing-px 8.0
-        VAlign: gogui/v-align-middle?
-        Content: [
-            gogui/label task context { }
-            remove-btn
-        ]
-    }
-}
-
 main-view: fn { w } {
-    var 'row-views [ ]
-    for tasks { ::task
-        change! ( row-views .concat [ task-row task ] ) 'row-views
+    list: gogui/list-box context {
+        ID: "shopping-list"
+        Items: tasks
+        SelectedIDs: selected
+        Sizing: gogui/fill-fill?
+        OnSelect: fn { ids ctx } {
+            change! ids 'selected
+            win-ref .invalidate-layout
+            ctx .consume
+        }
     }
 
     input: gogui/input context {
@@ -49,8 +47,9 @@ main-view: fn { w } {
         OnEnter: fn { ctx } { add-task ctx }
     }
     add: gogui/text-button "Add" fn { ctx } { add-task ctx }
+    remove: gogui/text-button "Remove selected" fn { ctx } { remove-selected ctx }
 
-    status: "Tasks: " ++ ( tasks .length? .to-string )
+    status: "Tasks: " ++ ( tasks .length? .to-string ) ++ " · selected: " ++ ( selected .length? .to-string )
 
     gogui/column context {
         Sizing: gogui/fill-fill?
@@ -58,14 +57,10 @@ main-view: fn { w } {
         Spacing: gogui/spacing-px 8.0
         Content: [
             gogui/label "Shopping list" context { }
-            gogui/column context {
-                Sizing: gogui/fill-fill?
-                Spacing: gogui/spacing-px 4.0
-                Content: row-views
-            }
+            list
             gogui/row context {
                 Spacing: gogui/spacing-px 8.0
-                Content: [ input add ]
+                Content: [ input add remove ]
             }
             gogui/label status context { }
         ]

@@ -1,0 +1,33 @@
+; A live clock using a background Rye goroutine and window invalidation.
+
+gogui: import\go "gogui"
+backend: import\go "gogui/backend"
+
+var 'clock-text "starting ..."
+var 'win-ref nil
+
+main-view: fn { w } {
+    gogui/column context {
+        Sizing: gogui/fill-fill?
+        HAlign: gogui/h-align-center?
+        VAlign: gogui/v-align-middle?
+        Padding: gogui/pad-all 24.0
+        Content: [
+            gogui/label "Current time" context { }
+            gogui/label clock-text context { }
+        ]
+    }
+}
+
+w: gogui/simple-window "go-gui Clock" 420 200 nil fn { w } {
+    change! w 'win-ref
+    w .set-view ?main-view
+    go does {
+        forever {
+            sleep 1000
+            change! ( now .to-string ) 'clock-text
+            win-ref .invalidate-layout
+        }
+    }
+}
+backend/run w
