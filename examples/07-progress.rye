@@ -9,18 +9,18 @@ var 'win-ref nil
 main-view: fn { w } {
     more: gogui/text-button "+10%" fn { ctx } {
         either progress < 0.9 { change! progress + 0.1 'progress } { change! 1.0 'progress }
-        win-ref .invalidate-layout
-        ctx .consume
+        win-ref .Invalidate-layout
+        ctx .Consume
     }
     less: gogui/text-button "-10%" fn { ctx } {
         either progress > 0.1 { change! progress - 0.1 'progress } { change! 0.0 'progress }
-        win-ref .invalidate-layout
-        ctx .consume
+        win-ref .Invalidate-layout
+        ctx .Consume
     }
     reset: gogui/text-button "Reset" fn { ctx } {
         change! 0.0 'progress
-        win-ref .invalidate-layout
-        ctx .consume
+        win-ref .Invalidate-layout
+        ctx .Consume
     }
 
     bar: gogui/progress-bar context {
@@ -50,6 +50,6 @@ main-view: fn { w } {
 
 w: gogui/simple-window "go-gui Progress" 500 300 nil fn { w } {
     change! w 'win-ref
-    w .set-view ?main-view
+    w .Set-view ?main-view
 }
 backend/run w

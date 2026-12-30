@@ -11,8 +11,8 @@ main-view: fn { w } {
 
     button: gogui/text-button "Click here" fn { ctx } {
         change! "Finally ..." 'message
-        win-ref .invalidate-layout
-        ctx .consume
+        win-ref .Invalidate-layout
+        ctx .Consume
     }
 
     spacer: gogui/column context {
@@ -33,6 +33,6 @@ main-view: fn { w } {
 
 w: gogui/simple-window "go-gui Button + spacer" 260 160 nil fn { w } {
     change! w 'win-ref
-    w .set-view ?main-view
+    w .Set-view ?main-view
 }
 backend/run w

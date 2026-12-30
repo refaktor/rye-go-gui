@@ -27,8 +27,8 @@ main-view: fn { w } {
 
 report-region: fn { } {
     if not is-nil win-ref {
-        pos: win-ref .position
-        size: win-ref .window-size
+        pos: win-ref .Position
+        size: win-ref .Window-size
         region: join {
             "x " ( pos -> 0 ) " y " ( pos -> 1 )
             "  w " ( size -> 0 ) " h " ( size -> 1 )
@@ -36,7 +36,7 @@ report-region: fn { } {
         if not region = last-region {
             change! region 'last-region
             print region
-            win-ref .set-title ( "Transparent region  -  " ++ region )
+            win-ref .Set-title ( "Transparent region  -  " ++ region )
         }
     }
 }
@@ -48,7 +48,7 @@ w: gogui/new-window context {
     Transparent: true
     OnInit: fn { w } {
         ; change! w 'win-ref
-        w .set-view ?main-view
+        w .Set-view ?main-view
         ; report-region
         go does {
             forever {

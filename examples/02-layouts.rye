@@ -44,6 +44,6 @@ main-view: fn { w } {
 }
 
 w: gogui/simple-window "go-gui Layouts" 760 420 nil fn { w } {
-    w .set-view ?main-view
+    w .Set-view ?main-view
 }
 backend/run w

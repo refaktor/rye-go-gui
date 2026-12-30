@@ -7,7 +7,7 @@ main-view: fn { w } {
     title: gogui/label "Hello go-gui world!" context { }
     button: gogui/text-button "Say hello" fn { ctx } {
         print "Hello from Rye + go-gui!"
-        ctx .consume
+        ctx .Consume
     }
 
     gogui/column context {
@@ -21,6 +21,6 @@ main-view: fn { w } {
 }
 
 w: gogui/simple-window "Hello go-gui" 480 240 nil fn { w } {
-    w .set-view ?main-view
+    w .Set-view ?main-view
 }
 backend/run w

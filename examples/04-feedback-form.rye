@@ -28,12 +28,12 @@ main-view: fn { w } {
     }
 
     send: gogui/text-button "Send" fn { ctx } {
-        win-ref .dialog context {
+        win-ref .Dialog context {
             DialogType: gogui/dialog-message?
             Title: "Sending"
             Body: "Sending: " ++ feedback ++ "\n\nFeeling: " ++ feeling
         }
-        ctx .consume
+        ctx .Consume
     }
 
     gogui/column context {
@@ -51,6 +51,6 @@ main-view: fn { w } {
 
 w: gogui/simple-window "go-gui Feedback" 520 360 nil fn { w } {
     change! w 'win-ref
-    w .set-view ?main-view
+    w .Set-view ?main-view
 }
 backend/run w

@@ -40,13 +40,13 @@ main-view: fn { w } {
 
 w: gogui/simple-window "go-gui My Home" 520 420 nil fn { w } {
     change! w 'win-ref
-    w .set-view ?main-view
+    w .Set-view ?main-view
     go does {
         sleep 3000
         forever {
             temp-val: ( Sensors/get-temperature .to-string ) ++ " °C"
             change! ( "Outside temp: " ++ temp-val ) 'temp-text
-            win-ref .invalidate-layout
+            win-ref .Invalidate-layout
             sleep 1000
         }
     }

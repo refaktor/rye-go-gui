@@ -27,8 +27,8 @@ main-view: fn { w } {
 
     agree: gogui/labeled-toggle "agree" "I agree to the terms" agreed fn { ctx } {
         either agreed { change! false 'agreed } { change! true 'agreed }
-        win-ref .invalidate-layout
-        ctx .consume
+        win-ref .Invalidate-layout
+        ctx .Consume
     }
 
     submit: gogui/text-button "Submit" fn { ctx } {
@@ -41,8 +41,8 @@ main-view: fn { w } {
         } {
             change! "Please agree to the terms first." 'message
         }
-        win-ref .invalidate-layout
-        ctx .consume
+        win-ref .Invalidate-layout
+        ctx .Consume
     }
 
     gogui/column context {
@@ -64,6 +64,6 @@ main-view: fn { w } {
 
 w: gogui/simple-window "go-gui Form" 520 460 nil fn { w } {
     change! w 'win-ref
-    w .set-view ?main-view
+    w .Set-view ?main-view
 }
 backend/run w

@@ -49,9 +49,9 @@ submit: fn { ctx } {
             add-line "= " ++ ( display-value result )
         }
         change! "" 'input-text
-        win-ref .invalidate-layout
+        win-ref .Invalidate-layout
     }
-    ctx .consume
+    ctx .Consume
 }
 
 add-line "Rye REPL - go-gui"
@@ -90,6 +90,6 @@ main-view: fn { w } {
 
 w: gogui/simple-window "Rye REPL - go-gui" 760 560 nil fn { w } {
     change! w 'win-ref
-    w .set-view ?main-view
+    w .Set-view ?main-view
 }
 backend/run w

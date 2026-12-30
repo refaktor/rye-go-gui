@@ -21,12 +21,12 @@ main-view: fn { w } {
 
 w: gogui/simple-window "go-gui Clock" 420 200 nil fn { w } {
     change! w 'win-ref
-    w .set-view ?main-view
+    w .Set-view ?main-view
     go does {
         forever {
             sleep 1000
             change! ( now .to-string ) 'clock-text
-            win-ref .invalidate-layout
+            win-ref .Invalidate-layout
         }
     }
 }

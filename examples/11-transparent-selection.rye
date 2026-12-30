@@ -36,7 +36,7 @@ dim: fn { x y w h } {
 }
 
 main-view: fn { w } {
-    size: w .window-size
+    size: w .Window-size
     ww: ( size -> 0 ) + 0.0
     wh: ( size -> 1 ) + 0.0
 
@@ -52,22 +52,22 @@ main-view: fn { w } {
     gogui/canvas context {
         Sizing: gogui/fill-fill?
         OnMouseDown: fn { ctx } {
-            e: ctx .event?
+            e: ctx .Event?
             change! true 'dragging
-            change! ( e .mouse-x? ) 'start-x
-            change! ( e .mouse-y? ) 'start-y
-            change! ( e .mouse-x? ) 'sel-x
-            change! ( e .mouse-y? ) 'sel-y
+            change! ( e .Mouse-x? ) 'start-x
+            change! ( e .Mouse-y? ) 'start-y
+            change! ( e .Mouse-x? ) 'sel-x
+            change! ( e .Mouse-y? ) 'sel-y
             change! 0.0 'sel-w
             change! 0.0 'sel-h
-            win-ref .invalidate-layout
-            ctx .consume
+            win-ref .Invalidate-layout
+            ctx .Consume
         }
         OnMouseMove: fn { ctx } {
             either dragging {
-                e: ctx .event?
-                mx: e .mouse-x?
-                my: e .mouse-y?
+                e: ctx .Event?
+                mx: e .Mouse-x?
+                my: e .Mouse-y?
                 x1: either mx < start-x { mx } { start-x }
                 y1: either my < start-y { my } { start-y }
                 x2: either mx > start-x { mx } { start-x }
@@ -76,9 +76,9 @@ main-view: fn { w } {
                 change! y1 'sel-y
                 change! ( x2 - x1 ) 'sel-w
                 change! ( y2 - y1 ) 'sel-h
-                win-ref .invalidate-layout
+                win-ref .Invalidate-layout
             } { }
-            ctx .consume
+            ctx .Consume
         }
         OnMouseUp: fn { ctx } {
             either dragging {
@@ -89,9 +89,9 @@ main-view: fn { w } {
                     " w " ( sel-w .to-string )
                     " h " ( sel-h .to-string )
                 }
-                win-ref .invalidate-layout
+                win-ref .Invalidate-layout
             } { }
-            ctx .consume
+            ctx .Consume
         }
         Content: [
             ; Four dim rectangles leave the selection area untouched, so the
@@ -141,9 +141,9 @@ w: gogui/new-window context {
     Decorations: gogui/decoration-none?
     OnInit: fn { w } {
         change! w 'win-ref
-        w .set-view ?main-view
-        w .set-mouse-cursor-crosshair
-        w .set-fullscreen true
+        w .Set-view ?main-view
+        w .Set-mouse-cursor-crosshair
+        w .Set-fullscreen true
     }
 }
 

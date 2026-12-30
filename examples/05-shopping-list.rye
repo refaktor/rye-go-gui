@@ -12,18 +12,18 @@ add-task: fn { ctx } {
     if not new-task = "" {
         change! ( tasks .concat [ new-task ] ) 'tasks
         change! "" 'new-task
-        win-ref .invalidate-layout
+        win-ref .Invalidate-layout
     }
-    ctx .consume
+    ctx .Consume
 }
 
 remove-selected: fn { ctx } {
     if ( selected .length? ) > 0 {
         change! ( tasks .filter fn { item } { not ( selected .contains item ) } ) 'tasks
         change! [ ] 'selected
-        win-ref .invalidate-layout
+        win-ref .Invalidate-layout
     }
-    ctx .consume
+    ctx .Consume
 }
 
 main-view: fn { w } {
@@ -34,8 +34,8 @@ main-view: fn { w } {
         Sizing: gogui/fill-fill?
         OnSelect: fn { ids ctx } {
             change! ids 'selected
-            win-ref .invalidate-layout
-            ctx .consume
+            win-ref .Invalidate-layout
+            ctx .Consume
         }
     }
 
@@ -69,6 +69,6 @@ main-view: fn { w } {
 
 w: gogui/simple-window "go-gui Shopping List" 560 480 nil fn { w } {
     change! w 'win-ref
-    w .set-view ?main-view
+    w .Set-view ?main-view
 }
 backend/run w

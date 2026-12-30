@@ -14,7 +14,7 @@ fetch-ip: fn { } {
     either fetching { } {
         change! true 'fetching
         change! "retrieving ..." 'status-text
-        win-ref .invalidate-layout
+        win-ref .Invalidate-layout
         go does {
             result: try { Get url |trim }
             change! false 'fetching
@@ -25,7 +25,7 @@ fetch-ip: fn { } {
                 change! result 'ip-text
                 change! "Fetched." 'status-text
             }
-            win-ref .invalidate-layout
+            win-ref .Invalidate-layout
         }
     }
 }
@@ -33,7 +33,7 @@ fetch-ip: fn { } {
 main-view: fn { w } {
     refresh: gogui/text-button "Refresh" fn { ctx } {
         fetch-ip
-        ctx .consume
+        ctx .Consume
     }
 
     gogui/column context {
@@ -57,7 +57,7 @@ main-view: fn { w } {
 
 w: gogui/simple-window "go-gui Get My IP" 520 240 nil fn { w } {
     change! w 'win-ref
-    w .set-view ?main-view
+    w .Set-view ?main-view
     fetch-ip
 }
 backend/run w
